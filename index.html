@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Теплова дія струму | Закон Джоуля-Ленца</title>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5a6a7a;
+            --accent: #00b894;
+            --accent-dark: #00997a;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --border: #e0e4e8;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #e8ecf0 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 850px; margin: 0 auto; }
+        
+        header {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        h1 { color: var(--danger); font-size: 1.9rem; margin-bottom: 8px; }
+        .subtitle { color: var(--text-light); font-size: 1.05rem; }
+        
+        .formula-box {
+            background: rgba(0, 184, 148, 0.12);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.3rem;
+            border-left: 5px solid var(--accent);
+        }
+        .formula-code { color: var(--accent-dark); font-weight: bold; font-family: 'Courier New', monospace; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .card h3 { color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .slider-group {
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+        .slider-label { font-weight: 600; color: var(--text); }
+        .slider-value {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: var(--accent-dark);
+            font-size: 1.15rem;
+            background: #e8f5f0;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #d1d8e0;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 184, 148, 0.4);
+            transition: transform 0.15s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 184, 148, 0.4);
+            cursor: pointer;
+        }
+        .unit-label { font-size: 0.85rem; color: var(--text-light); margin-top: 5px; display: block; }
+
+        .btn-reset {
+            background: #f1f3f5;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-reset:hover { background: #e2e6ea; color: var(--text); }
+
+        .result-box {
+            background: linear-gradient(135deg, rgba(0, 184, 148, 0.08), rgba(0, 184, 148, 0.03));
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .result-value { font-size: 2.8rem; font-weight: 800; color: var(--accent-dark); margin: 5px 0; }
+        .result-unit { font-size: 1.1rem; color: var(--text-light); margin-bottom: 15px; }
+        
+        .calc-steps {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: var(--text);
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+        .heat-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        .heat-safe { background: #d4edda; color: #155724; }
+        .heat-warn { background: #fff3cd; color: #856404; }
+        .heat-danger { background: #f8d7da; color: #721c24; }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: #856404;
+        }
+        .safety-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .safety-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 4px solid #ccc;
+        }
+        .s-card-danger { border-top-color: var(--danger); }
+        .s-card-warn { border-top-color: var(--warning); }
+        .s-card-safe { border-top-color: var(--accent); }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #8899a6;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .result-value { font-size: 2.2rem; }
+            .slider-group { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Теплова дія електричного струму</h1>
+            <div class="subtitle">Інтерактивний розрахунок за законом Джоуля-Ленца</div>
+            <div class="formula-box">
+                <span class="formula-code">Q = I² × R × t</span>
+            </div>
+        </header>
+
+        <div class="card">
+            <h3>⚙️ Параметри</h3>
+            
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">Сила струму (I)</span>
+                    <span class="slider-value"><span id="val-i">0.10</span> А</span>
+                </div>
+                <input type="range" id="slider-i" min="0.01" max="0.5" step="0.01" value="0.10">
+                <span class="unit-label">Діапазон: 0.01 – 0.50 А</span>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">Опір тіла (R)</span>
+                    <span class="slider-value"><span id="val-r">1500</span> Ом</span>
+                </div>
+                <input type="range" id="slider-r" min="500" max="5000" step="50" value="1500">
+                <span class="unit-label">Діапазон: 500 – 5000 Ом</span>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">Час дії (t)</span>
+                    <span class="slider-value"><span id="val-t">3.0</span> с</span>
+                </div>
+                <input type="range" id="slider-t" min="0.1" max="10" step="0.1" value="3.0">
+                <span class="unit-label">Діапазон: 0.1 – 10.0 с</span>
+            </div>
+
+            <div style="text-align: right;">
+                <button class="btn-reset" onclick="resetDefaults()">🔄 Скинути до умови задачі</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Результат розрахунку</h3>
+            <div class="result-box">
+                <div>Кількість виділеної теплоти:</div>
+                <div class="result-value" id="q-display">45.00</div>
+                <div class="result-unit">Джоулів (Дж)</div>
+                
+                <div class="calc-steps" id="calc-steps">
+                    Q = I² × R × t<br>
+                    Q = (0.10)² × 1500 × 3.0<br>
+                    Q = 0.01 × 1500 × 3.0<br>
+                    Q = 15.00 × 3.0<br>
+                    <strong>Q = 45.00 Дж</strong>
+                </div>
+                
+                <div class="heat-badge heat-warn" id="heat-badge">
+                    🔥 Помірний нагрів: можливий поверхневий опік
+                </div>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Увага!</strong> Струм понад 0.05 А (50 мА) вже може викликати судоми дихальних м'язів. 
+                Теплова дія (опіки) — лише один із факторів ураження.
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🛡️ Рівні небезпеки за тепловиділенням</h3>
+            <div class="safety-grid">
+                <div class="safety-card s-card-safe">
+                    <strong>&lt; 10 Дж</strong><br>
+                    ✅ Мінімальний нагрів<br>
+                    <span style="font-size:0.8rem;color:#666">Безпечно для шкіри</span>
+                </div>
+                <div class="safety-card s-card-warn">
+                    <strong>10 – 50 Дж</strong><br>
+                    🔥 Помірний нагрів<br>
+                    <span style="font-size:0.8rem;color:#666">Ризик опіку І ступеня</span>
+                </div>
+                <div class="safety-card s-card-danger">
+                    <strong>&gt; 50 Дж</strong><br>
+                    🔥🔥 Сильний нагрів<br>
+                    <span style="font-size:0.8rem;color:#666">Опіки ІІ–ІІІ ступеня</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🎓 Навчальна демонстрація | Закон Джоуля-Ленца | Фізика та електробезпека</p>
+            <p style="margin-top:5px; font-size: 0.8rem;">Розрахунки є наближеними. У реальних умовах опір шкіри залежить від вологості, площі контакту та стану епідермісу.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Елементи DOM
+        const sliderI = document.getElementById('slider-i');
+        const sliderR = document.getElementById('slider-r');
+        const sliderT = document.getElementById('slider-t');
+        
+        const valI = document.getElementById('val-i');
+        const valR = document.getElementById('val-r');
+        const valT = document.getElementById('val-t');
+        
+        const qDisplay = document.getElementById('q-display');
+        const calcSteps = document.getElementById('calc-steps');
+        const heatBadge = document.getElementById('heat-badge');
+
+        function calculate() {
+            // Зчитування значень
+            const I = parseFloat(sliderI.value);
+            const R = parseInt(sliderR.value);
+            const t = parseFloat(sliderT.value);
+            
+            // Оновлення відображених значень
+            valI.textContent = I.toFixed(2);
+            valR.textContent = R;
+            valT.textContent = t.toFixed(1);
+            
+            // Розрахунок Q = I² * R * t
+            const I2 = I * I;
+            const IR = I2 * R;
+            const Q = IR * t;
+            
+            // Оновлення результату
+            qDisplay.textContent = Q.toFixed(2);
+            
+            // Формування кроків
+            calcSteps.innerHTML = `
+                Q = I² × R × t<br>
+                Q = (${I.toFixed(2)})² × ${R} × ${t.toFixed(1)}<br>
+                Q = ${I2.toFixed(4)} × ${R} × ${t.toFixed(1)}<br>
+                Q = ${IR.toFixed(2)} × ${t.toFixed(1)}<br>
+                <strong>Q = ${Q.toFixed(2)} Дж</strong>
+            `;
+            
+            // Оцінка ризику
+            heatBadge.className = 'heat-badge';
+            if (Q < 10) {
+                heatBadge.classList.add('heat-safe');
+                heatBadge.innerHTML = '✅ Мінімальний нагрів: безпечно для тканин';
+            } else if (Q < 50) {
+                heatBadge.classList.add('heat-warn');
+                heatBadge.innerHTML = '🔥 Помірний нагрів: можливий поверхневий опік';
+            } else {
+                heatBadge.classList.add('heat-danger');
+                heatBadge.innerHTML = '🔥🔥 НЕБЕЗПЕЧНО: глибокий опік, руйнування тканин';
+            }
+            
+            // Динамічне фарбування доріжки повзунка (опціонально, для краси)
+            updateSliderTrack(sliderI, 'var(--danger)');
+            updateSliderTrack(sliderR, 'var(--accent)');
+            updateSliderTrack(sliderT, 'var(--warning)');
+        }
+
+        function updateSliderTrack(slider, color) {
+            const min = parseFloat(slider.min);
+            const max = parseFloat(slider.max);
+            const val = parseFloat(slider.value);
+            const percent = ((val - min) / (max - min)) * 100;
+            slider.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${percent}%, #d1d8e0 ${percent}%, #d1d8e0 100%)`;
+        }
+
+        function resetDefaults() {
+            sliderI.value = 0.10;
+            sliderR.value = 1500;
+            sliderT.value = 3.0;
+            calculate();
+        }
+
+        // Слухачі подій
+        sliderI.addEventListener('input', calculate);
+        sliderR.addEventListener('input', calculate);
+        sliderT.addEventListener('input', calculate);
+
+        // Ініціалізація
+        window.addEventListener('load', calculate);
+    </script>
+</body>
+</html>
